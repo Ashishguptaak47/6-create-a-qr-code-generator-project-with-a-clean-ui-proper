@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleek QR Code Generator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <svg class="w-8 h-8 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                </svg>
+                <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">QR Studio</span>
+            </div>
+            <span class="text-xs text-slate-400 bg-slate-800 px-2 py-1 rounded-full">v1.0.0</span>
+        </div>
+    </header>
+
+    <!-- Main Body -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-8 flex-grow grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left Control Column -->
+        <div class="md:col-span-7 bg-slate-800/40 border border-slate-800 p-6 rounded-2xl shadow-xl space-y-6">
+            <h2 class="text-lg font-semibold text-slate-200">Configure QR Parameters</h2>
+            
+            <form id="qr-form" class="space-y-4">
+                <!-- Input Text/URL -->
+                <div>
+                    <label for="text" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1">Text / URL</label>
+                    <input type="text" id="text" name="text" value="https://github.com" placeholder="Enter link or text..." 
+                           class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                </div>
+
+                <!-- Color Pickers -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="fill_color" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1">Foreground Color</label>
+                        <div class="flex items-center space-x-2 bg-slate-900 border border-slate-700 rounded-lg p-1.5">
+                            <input type="color" id="fill_color" name="fill_color" value="#000000" class="w-8 h-8 rounded border-0 cursor-pointer bg-transparent">
+                            <input type="text" id="fill_hex" value="#000000" class="bg-transparent w-full text-xs uppercase focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="back_color" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1">Background Color</label>
+                        <div class="flex items-center space-x-2 bg-slate-900 border border-slate-700 rounded-lg p-1.5">
+                            <input type="color" id="back_color" name="back_color" value="#ffffff" class="w-8 h-8 rounded border-0 cursor-pointer bg-transparent">
+                            <input type="text" id="back_hex" value="#ffffff" class="bg-transparent w-full text-xs uppercase focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sizes -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="box_size" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1">Box Size (<span id="box_size_val">10</span>)</label>
+                        <input type="range" id="box_size" name="box_size" min="5" max="30" value="10" 
+                               class="w-full accent-indigo-500">
+                    </div>
+                    <div>
+                        <label for="border" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1">Border Spacing (<span id="border_val">4</span>)</label>
+                        <input type="range" id="border" name="border" min="0" max="10" value="4" 
+                               class="w-full accent-indigo-500">
+                    </div>
+                </div>
+
+                <!-- Error Correction -->
+                <div>
+                    <label for="correction" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1">Error Correction Level</label>
+                    <select id="correction" name="correction" 
+                            class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        <option value="L">Low (7% recovery capability)</option>
+                        <option value="M" selected>Medium (15% recovery capability)</option>
+                        <option value="Q">Quartile (25% recovery capability)</option>
+                        <option value="H">High (30% recovery capability)</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <!-- Right Preview Column -->
+        <div class="md:col-span-5 flex flex-col items-center justify-center space-y-6">
+            <div class="relative bg-slate-800/20 border border-slate-800 p-8 rounded-2xl shadow-xl w-full flex flex-col items-center justify-center min-h-[350px]">
+                
+                <!-- QR Code Display Area -->
+                <div id="qr-container" class="p-4 bg-white rounded-xl shadow-lg border border-slate-200 transition duration-300 transform hover:scale-[1.02] flex items-center justify-center min-h-[220px] min-w-[220px]">
+                    <svg class="animate-spin h-8 w-8 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                </div>
+                
+                <!-- Control buttons under QR -->
+                <div class="mt-6 w-full flex justify-center">
+                    <button id="download-btn" class="inline-flex items-center justify-center px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-medium rounded-lg shadow-lg hover:shadow-indigo-500/20 transition space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>Download PNG</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-6 border-t border-slate-800 text-center text-xs text-slate-500">
+        <p>© 2024 QR Studio. Clean, Modern & Open-source.</p>
+    </footer>
+
+    <!-- Interactive Script -->
+    <script>
+        const textInput = document.getElementById('text');
+        const fillColor = document.getElementById('fill_color');
+        const fillHex = document.getElementById('fill_hex');
+        const backColor = document.getElementById('back_color');
+        const backHex = document.getElementById('back_hex');
+        const boxSizeInput = document.getElementById('box_size');
+        const boxSizeVal = document.getElementById('box_size_val');
+        const borderInput = document.getElementById('border');
+        const borderVal = document.getElementById('border_val');
+        const correctionInput = document.getElementById('correction');
+        const qrContainer = document.getElementById('qr-container');
+        const downloadBtn = document.getElementById('download-btn');
+
+        let currentQrBase64 = "";
+
+        // Direct input hex update functions
+        fillColor.addEventListener('input', (e) => {
+            fillHex.value = e.target.value;
+            generateQR();
+        });
+        fillHex.addEventListener('input', (e) => {
+            if(/^#[0-9A-F]{6}$/i.test(e.target.value)) {
+                fillColor.value = e.target.value;
+                generateQR();
+            }
+        });
+
+        backColor.addEventListener('input', (e) => {
+            backHex.value = e.target.value;
+            generateQR();
+        });
+        backHex.addEventListener('input', (e) => {
+            if(/^#[0-9A-F]{6}$/i.test(e.target.value)) {
+                backColor.value = e.target.value;
+                generateQR();
+            }
+        });
+
+        boxSizeInput.addEventListener('input', (e) => {
+            boxSizeVal.textContent = e.target.value;
+            generateQR();
+        });
+
+        borderInput.addEventListener('input', (e) => {
+            borderVal.textContent = e.target.value;
+            generateQR();
+        });
+
+        // Text input event
+        textInput.addEventListener('input', debounce(generateQR, 300));
+        correctionInput.addEventListener('change', generateQR);
+
+        // Generate QR code logic via API
+        async function generateQR() {
+            const data = {
+                text: textInput.value || "https://github.com",
+                fill_color: fillColor.value,
+                back_color: backColor.value,
+                box_size: boxSizeInput.value,
+                border: borderInput.value,
+                correction: correctionInput.value
+            };
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const resData = await response.json();
+                if (resData.success) {
+                    currentQrBase64 = resData.image;
+                    qrContainer.innerHTML = `<img src="data:image/png;base64,${currentQrBase64}" alt="Generated QR Code" class="max-h-[260px] object-contain rounded">`;
+                } else {
+                    qrContainer.innerHTML = `<div class="text-red-500 text-xs text-center px-4">Error generating QR: ${resData.error}</div>`;
+                }
+            } catch (err) {
+                qrContainer.innerHTML = `<div class="text-red-500 text-xs text-center px-4">Failed to connect to server</div>`;
+            }
+        }
+
+        // Download utility
+        downloadBtn.addEventListener('click', () => {
+            if (!currentQrBase64) return;
+            const link = document.createElement('a');
+            link.href = `data:image/png;base64,${currentQrBase64}`;
+            link.download = `qrcode_${Date.now()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        // Debounce helper
+        function debounce(func, delay) {
+            let timer;
+            return function (...args) {
+                clearTimeout(timer);
+                timer = setTimeout(() => func.apply(this, args), delay);
+            };
+        }
+
+        // Initial generation
+        window.onload = generateQR;
+    </script>
+</body>
+</html>
